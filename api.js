@@ -18,6 +18,7 @@ const CATEGORIAS = [
   { id: 'guantes', nombre: 'Guantes', icono: '🧤' },
   { id: 'herramientas', nombre: 'Herramientas', icono: '🔧' },
   { id: 'llantas', nombre: 'Llantas', icono: '🛞' },
+  { id: 'baterias', nombre: 'Baterías', icono: '🔋' },
 ];
 
 // ---- Datos de ejemplo (borrar cuando USE_MOCK = false) --------------------
@@ -93,7 +94,7 @@ const api = {
   },
 };
 
-function mockQuery({ page = 1, pageSize = 20, search = '', categoria = '', subcategoria = '', marca = '', tipo = '', disponible = false } = {}) {
+function mockQuery({ page = 1, pageSize = 20, search = '', categoria = '', subcategoria = '', marca = '', tipo = '', disponible = false, orden = '', precioMin = null, precioMax = null } = {}) {
   let items = MOCK_PRODUCTS.filter((p) => p.activo && p.validacion);
 
   if (search) {
@@ -108,6 +109,11 @@ function mockQuery({ page = 1, pageSize = 20, search = '', categoria = '', subca
   if (marca) items = items.filter((p) => p.marca === marca);
   if (tipo) items = items.filter((p) => p.tipo_producto === tipo);
   if (disponible) items = items.filter((p) => p.stock > 0);
+  if (precioMin != null && precioMin !== '') items = items.filter((p) => p.precio_venta >= Number(precioMin));
+  if (precioMax != null && precioMax !== '') items = items.filter((p) => p.precio_venta <= Number(precioMax));
+
+  if (orden === 'precio_asc') items = [...items].sort((a, b) => a.precio_venta - b.precio_venta);
+  if (orden === 'precio_desc') items = [...items].sort((a, b) => b.precio_venta - a.precio_venta);
 
   const total = items.length;
   const start = (page - 1) * pageSize;

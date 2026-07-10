@@ -9,6 +9,9 @@ const filterState = {
   marca: '',
   tipo: '',
   disponible: false,
+  orden: '',        // '' | 'precio_asc' | 'precio_desc'
+  precioMin: null,
+  precioMax: null,
   page: 1,
   pageSize: 20,
 };
@@ -20,6 +23,9 @@ function resetFilters() {
   filterState.marca = '';
   filterState.tipo = '';
   filterState.disponible = false;
+  filterState.orden = '';
+  filterState.precioMin = null;
+  filterState.precioMax = null;
   filterState.page = 1;
 }
 

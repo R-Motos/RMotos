@@ -19,7 +19,8 @@ const els = {
   filterAvailable: document.getElementById('filter-available'),
   filterType: document.getElementById('filter-type'),
   resultsCount: document.getElementById('results-count'),
-  loadMore: document.getElementById('load-more'),
+  paginationInfo: document.getElementById('pagination-info'),
+  paginationButtons: document.getElementById('pagination-buttons'),
   whatsappMsg: document.getElementById('whatsapp-message'),
 };
 
@@ -110,7 +111,14 @@ function bindEvents() {
 
   els.cartCheckout.addEventListener('click', sendCartToWhatsApp);
 
-  els.loadMore.addEventListener('click', () => loadProducts({ append: true }));
+  els.paginationButtons.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-page]');
+    if (!btn || btn.disabled) return;
+    const page = Number(btn.dataset.page);
+    if (page === filterState.page) return;
+    filterState.page = page;
+    loadProducts({ append: false });
+  });
 }
 
 let lastResults = [];
@@ -120,24 +128,69 @@ function findProductInLastResults(id) {
 }
 
 async function loadProducts({ append }) {
-  if (!append) {
-    els.grid.innerHTML = renderSkeletonCards();
-  } else {
-    filterState.page += 1;
-  }
+  els.grid.innerHTML = renderSkeletonCards();
 
   try {
     const { items, total } = await api.getProductos({ ...filterState });
-    lastResults = append ? [...lastResults, ...items] : items;
+    lastResults = items;
 
     els.grid.innerHTML = lastResults.length ? lastResults.map(renderProductCard).join('') : renderEmptyState('No encontramos productos con esos filtros. Escríbenos por WhatsApp, seguro lo conseguimos.');
 
     els.resultsCount.textContent = `${total} producto${total === 1 ? '' : 's'} encontrado${total === 1 ? '' : 's'}`;
-    els.loadMore.classList.toggle('is-hidden', lastResults.length >= total);
+    renderPagination(total);
   } catch (err) {
     console.error(err);
     els.grid.innerHTML = renderEmptyState('Hubo un problema cargando los productos. Intenta de nuevo.');
+    els.paginationButtons.innerHTML = '';
+    els.paginationInfo.textContent = '';
   }
+}
+
+function renderPagination(total) {
+  const totalPages = Math.max(1, Math.ceil(total / filterState.pageSize));
+  const current = filterState.page;
+
+  els.paginationInfo.textContent = `Página ${current} de ${totalPages}`;
+
+  if (totalPages <= 1) {
+    els.paginationButtons.innerHTML = '';
+    return;
+  }
+
+  const pages = paginationRange(current, totalPages);
+
+  const numberButtons = pages
+    .map((p) =>
+      p === '...'
+        ? `<span class="page-dots">…</span>`
+        : `<button class="page-btn ${p === current ? 'active' : ''}" data-page="${p}">${p}</button>`
+    )
+    .join('');
+
+  els.paginationButtons.innerHTML = `
+    <button class="page-btn page-nav" data-page="${current - 1}" ${current === 1 ? 'disabled' : ''} aria-label="Página anterior">←</button>
+    ${numberButtons}
+    <button class="page-btn page-nav" data-page="${current + 1}" ${current === totalPages ? 'disabled' : ''} aria-label="Página siguiente">→</button>
+  `;
+}
+
+/** Genera algo como [1, 2, 3, '...', 18] según la página actual */
+function paginationRange(current, totalPages) {
+  const delta = 1;
+  const range = [];
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= current - delta && i <= current + delta)) {
+      range.push(i);
+    }
+  }
+  const withDots = [];
+  let prev = 0;
+  for (const p of range) {
+    if (prev && p - prev > 1) withDots.push('...');
+    withDots.push(p);
+    prev = p;
+  }
+  return withDots;
 }
 
 let catsCache = [];
