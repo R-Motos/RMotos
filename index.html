@@ -105,13 +105,21 @@
   <!-- Botón flotante de WhatsApp -->
   <div class="whatsapp-float">
     <div class="whatsapp-bubble" id="whatsapp-message"></div>
-    <a class="whatsapp-fab" href="#" onclick="window.open('https://wa.me/573000000000','_blank'); return false;"
+    <a class="whatsapp-fab" href="#" onclick="window.open('https://wa.me/573007162353','_blank'); return false;"
       aria-label="Escríbenos por WhatsApp">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
         <path
           d="M12 2C6.48 2 2 6.48 2 12c0 1.85.5 3.58 1.38 5.07L2 22l5.05-1.32A9.94 9.94 0 0 0 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2zm5.2 14.15c-.22.62-1.28 1.18-1.77 1.24-.45.06-1.02.09-1.65-.1-.38-.12-.87-.28-1.5-.55-2.63-1.14-4.34-3.8-4.47-3.98-.13-.18-1.07-1.42-1.07-2.72 0-1.3.68-1.93.92-2.2.24-.27.53-.33.7-.33h.5c.16 0 .38-.06.6.45.22.53.75 1.83.82 1.96.07.13.11.29.02.47-.09.18-.13.29-.26.44-.13.15-.27.34-.39.46-.13.13-.26.27-.11.53.15.27.68 1.12 1.46 1.81 1 .89 1.85 1.17 2.11 1.3.27.13.42.11.58-.07.16-.18.66-.77.84-1.03.18-.27.35-.22.6-.13.24.09 1.53.72 1.79.85.27.13.44.2.51.31.06.11.06.65-.16 1.28z" />
       </svg>
     </a>
+  </div>
+
+  <!-- Modal para ver la imagen del producto en grande -->
+  <div class="image-modal" id="image-modal">
+    <button class="image-modal__close" id="image-modal-close" aria-label="Cerrar imagen">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <img class="image-modal__img" id="image-modal-img" src="" alt="">
   </div>
 
   <script src="utils.js"></script>
